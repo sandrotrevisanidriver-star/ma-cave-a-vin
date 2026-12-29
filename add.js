@@ -251,23 +251,88 @@ window.location.href = "index.html";
 
 }
 
+
 function remplirDepuisChatGPT(){
 
-const texte = document.getElementById("chatgptText").value;
+  const texte = document.getElementById("chatgptText")
+    .value.replace(/\*\*/g, "").trim();
 
-function valeur(champ){
-const regex = new RegExp(champ + "\\s*:\\s*(.*)", "i");
-const match = texte.match(regex);
-return match ? match[1].trim() : "";
+  const champs = "Vin|Millésime|Couleur\\/Type|Région\\/Pays|Contenance|Particularités|Notes perso|Prix(?: estimé)?";
+
+  function valeur(champ){
+    const regex = new RegExp(
+      "(?:^|\\s)" + champ +
+      "\\s*:\\s*([\\s\\S]*?)(?=\\s*(?:" +
+      champs + ")\\s*:|$)", "i"
+    );
+
+    const match = texte.match(regex);
+    return match ? match[1].trim() : "";
+  }
+
+  function remplir(id, contenu){
+    if(contenu){
+      document.getElementById(id).value = contenu;
+    }
+  }
+
+  remplir("vin", valeur("Vin"));
+  remplir("millesime", valeur("Millésime"));
+  remplir("region", valeur("Région\\/Pays"));
+  remplir("contenance", valeur("Contenance"));
+  remplir("notes", valeur("Notes perso"));
+
+  const typeOriginal = valeur("Couleur\\/Type");
+  const low = typeOriginal.toLowerCase();
+
+  let type = "";
+
+  if(low.includes("champagne")){
+    type = "Champagne";
+  }
+  else if(/mousseux|pétillant|petillant|prosecco|crémant|cava|spumante/.test(low)){
+    type = "Mousseux";
+  }
+  else if(/liquoreux|moelleux|vin doux/.test(low)){
+    type = "Liquoreux";
+  }
+  else if(low.includes("blanc")){
+    type = "Blanc";
+  }
+  else if(low.includes("rouge")){
+    type = "Rouge";
+  }
+  else if(/rosé|rose/.test(low)){
+    type = "Rosé";
+  }
+
+  const selectType = document.getElementById("type");
+
+  if(type && Array.from(selectType.options)
+    .some(option => option.value === type)){
+    selectType.value = type;
+  }
+
+  let particularites = valeur("Particularités");
+
+  if(typeOriginal && type &&
+     typeOriginal.toLowerCase() !== type.toLowerCase()){
+
+    particularites = [particularites, typeOriginal]
+      .filter(Boolean)
+      .join(" – ");
+  }
+
+  remplir("particularites", particularites);
+
+  const prix = valeur("Prix(?: estimé)?")
+    .replace(",", ".")
+    .match(/\d+(?:\.\d+)?/);
+
+  if(prix){
+    document.getElementById("prix").value = prix[0];
+  }
+
+  alert("Formulaire rempli avec la réponse ChatGPT 🍷");
 }
 
-if(valeur("Vin")) document.getElementById("vin").value = valeur("Vin");
-if(valeur("Millésime")) document.getElementById("millesime").value = valeur("Millésime");
-if(valeur("Couleur\\/Type")) document.getElementById("type").value = valeur("Couleur\\/Type");
-if(valeur("Région\\/Pays")) document.getElementById("region").value = valeur("Région\\/Pays");
-if(valeur("Contenance")) document.getElementById("contenance").value = valeur("Contenance");
-if(valeur("Particularités")) document.getElementById("particularites").value = valeur("Particularités");
-if(valeur("Notes perso")) document.getElementById("notes").value = valeur("Notes perso");
-
-alert("Formulaire rempli avec la réponse ChatGPT 🍷");
-}
