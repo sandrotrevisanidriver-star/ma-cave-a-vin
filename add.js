@@ -202,7 +202,7 @@ document.getElementById(champ).value = texte;
 
 }
 
-function ajouterBouteille(){
+async function ajouterBouteille(){
 
 const vin = document.getElementById("vin").value.trim();
 const millesime = document.getElementById("millesime").value.trim();
@@ -239,15 +239,34 @@ data.append("offertPar", document.getElementById("offertPar").value);
 data.append("prix", document.getElementById("prix").value);
 data.append("notes", document.getElementById("notes").value);
 
-fetch(addUrl, {
-method:"POST",
-mode:"no-cors",
-body:data
-});
 
-alert("🍷 Bouteille ajoutée à la cave");
+try{
 
-window.location.href = "index.html";
+  await fetch(addUrl, {
+    method:"POST",
+    mode:"no-cors",
+    body:data
+  });
+
+  await new Promise(resolve =>
+    setTimeout(resolve, 2000)
+  );
+
+  alert("🍷 Demande d'ajout envoyée à la cave");
+
+  window.location.href = "index.html";
+
+}
+catch(error){
+
+  console.error("Erreur ajout bouteille :", error);
+
+  alert(
+    "⚠️ Impossible d'envoyer la bouteille.\n" +
+    "Vérifie ta connexion et réessaie."
+  );
+
+}
 
 }
 
@@ -302,10 +321,15 @@ function remplirDepuisChatGPT(){
   else if(low.includes("rouge")){
     type = "Rouge";
   }
-  else if(/rosé|rose/.test(low)){
-    type = "Rosé";
-  }
-
+else if(/rosé|rose/.test(low)){
+  type = "Rosé";
+}
+else if(low.includes("orange")){
+  type = "Orange";
+}
+else if(low.includes("autre")){
+  type = "Autre";
+}
   const selectType = document.getElementById("type");
 
   if(type && Array.from(selectType.options)
