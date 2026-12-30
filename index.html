@@ -1,5 +1,7 @@
+
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,6 +10,8 @@
 </head>
 
 <body>
+
+<!-- CONNEXION -->
 
 <div id="loginScreen" style="
 position:fixed;
@@ -49,30 +53,44 @@ Entrer
 </button>
 
 </div>
-  
+
+<!-- ACCUEIL -->
+
+<header id="accueil">
 <h1>🍷 Ma Cave à Vin</h1>
-  
-<a href="add.html" class="addButton">➕ Ajouter une bouteille</a>
-  
+</header>
+
+<!-- STATISTIQUES -->
+
 <div class="stats" id="statsBox">
 Chargement des statistiques...
 </div>
+
+<!-- HISTORIQUE -->
+
+<details class="actionBox collapsible" id="historique">
+<summary>📜 Derniers mouvements</summary>
 
 <div class="historyBox" id="historyBox">
 Chargement de l’historique...
 </div>
 
-<input type="text" class="search" id="search" placeholder="Rechercher un vin...">
+</details>
 
-<select id="caveSelect" onchange="applyFilters()">
-<option value="">🏠 Toutes les caves</option>
-</select>
+<!-- CONSEILS -->
+
+<details class="actionBox collapsible" id="conseils">
+
+<summary>🍽️ Que boire aujourd'hui ?</summary>
 
 <div class="actions">
-<button onclick="suggestTonight()">🤖 Que boire ce soir ?</button>
+<button onclick="suggestTonight()">
+🤖 Que boire ce soir ?
+</button>
 </div>
 
 <select id="mealSelect" onchange="suggestMeal()">
+
 <option value="">🍽️ Choisir un repas...</option>
 <option value="viande">Viande rouge / grillade</option>
 <option value="poisson">Poisson / fruits de mer</option>
@@ -80,28 +98,127 @@ Chargement de l’historique...
 <option value="apero">Apéro</option>
 <option value="italien">Pâtes / pizza</option>
 <option value="dessert">Dessert</option>
+
 </select>
 
 <div class="actionBox" id="suggestionBox">
 Choisis une cave, un repas ou demande une suggestion 🍷
 </div>
 
+</details>
+
+<!-- MA COLLECTION -->
+
+<section id="collection">
+
+<h2 class="sectionTitle">Ma collection</h2>
+
+<input
+type="text"
+class="search"
+id="search"
+placeholder="Rechercher un vin..."
+>
+
+<div class="filterRow">
+
+<select id="caveSelect" onchange="applyFilters()">
+<option value="">🏠 Toutes les caves</option>
+</select>
+
+<select id="sortSelect" onchange="applyFilters()">
+
+<option value="">↕️ Trier</option>
+<option value="nameAsc">Nom A-Z</option>
+<option value="nameDesc">Nom Z-A</option>
+<option value="yearAsc">Millésime ancien</option>
+<option value="yearDesc">Millésime récent</option>
+<option value="priceAsc">Prix croissant</option>
+<option value="priceDesc">Prix décroissant</option>
+<option value="quantityDesc">Quantité</option>
+
+</select>
+
+</div>
+
 <div class="filters">
-<button onclick="resetFilters()">🔄 Réinitialiser</button>
+
+<button onclick="resetFilters()">🔄</button>
 <button onclick="filterWine('')">Tous</button>
 <button onclick="filterWine('Rouge')">Rouges</button>
 <button onclick="filterWine('Blanc')">Blancs</button>
+<button onclick="filterWine('Rosé')">Rosés</button>
 <button onclick="filterWine('Champagne')">Champagnes</button>
+<button onclick="filterWine('Mousseux')">Mousseux</button>
+<button onclick="filterWine('Liquoreux')">Liquoreux</button>
+<button onclick="filterWine('Orange')">Orange</button>
 <button onclick="filterWine('Suisse')">Suisses</button>
+
 </div>
 
 <div class="grid" id="wineList"></div>
+
+</section>
+
+<!-- FICHE BOUTEILLE -->
 
 <div class="modal" id="wineModal">
 <div class="modal-content" id="modalContent"></div>
 </div>
 
+<!-- NAVIGATION INFERIEURE -->
+
+<nav class="bottomNav">
+
+<button onclick="navigateTo('accueil')">
+<span class="navIcon">⌂</span>
+<span>Accueil</span>
+</button>
+
+<button onclick="navigateTo('collection')">
+<span class="navIcon">🍷</span>
+<span>Ma cave</span>
+</button>
+
+<a href="add.html" class="navAdd">
+<span class="navPlus">+</span>
+<span>Ajouter</span>
+</a>
+
+<button onclick="navigateTo('conseils')">
+<span class="navIcon">🍽️</span>
+<span>Conseils</span>
+</button>
+
+<button onclick="navigateTo('historique')">
+<span class="navIcon">📜</span>
+<span>Historique</span>
+</button>
+
+</nav>
+
 <script src="app.js"></script>
+
+<script>
+
+function navigateTo(id){
+
+  const section = document.getElementById(id);
+
+  if(!section) return;
+
+  if(section.tagName === "DETAILS"){
+    section.open = true;
+  }
+
+  section.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+}
+
+</script>
 
 </body>
 </html>
