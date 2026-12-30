@@ -521,4 +521,543 @@ document.getElementById("wineModal").addEventListener("click", function(e){
   }
 });
 
+
+// ==========================================
+// V1.2 — EDITION ELEGANCE
+// ==========================================
+
+let activeFilter = "";
+
+const wineColors = {
+  "Rouge": "#72243b",
+  "Blanc": "#c7b477",
+  "Rosé": "#d998a7",
+  "Champagne": "#b59a76",
+  "Mousseux": "#839b8b",
+  "Liquoreux": "#d5a05b",
+  "Orange": "#cb793b",
+  "Autre": "#a69b90"
+};
+
+function normalizeText(value){
+  return String(value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim();
+}
+
+function getWineType(vin){
+
+  const type = normalizeText(vin["Couleur/Type"]);
+
+  if(type.includes("champagne")) return "Champagne";
+
+  if(/mousseux|petillant|prosecco|cremant|cava/.test(type))
+    return "Mousseux";
+
+  if(/liquoreux|moelleux|doux/.test(type))
+    return "Liquoreux";
+
+  if(type.includes("orange")) return "Orange";
+  if(type.includes("rose")) return "Rosé";
+  if(type.includes("rouge")) return "Rouge";
+  if(type.includes("blanc")) return "Blanc";
+
+  return "Autre";
+}
+
+function formatCHF(value){
+  return Number(value || 0).toLocaleString("fr-CH", {
+    minimumFractionDigits:2,
+    maximumFractionDigits:2
+  }) + " CHF";
+}
+
+function wineNumber(value){
+  const number = Number(
+    String(value || "0")
+      .replace(/[\s'’]/g, "")
+      .replace(",", ".")
+  );
+
+  return Number.isFinite(number) ? number : 0;
+}
+
+function safeText(value){
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+// ==========================================
+// STATISTIQUES
+// ==========================================
+
+function updateStats(wines){
+
+  const statsOpen =
+    document.getElementById("statsDetails")?.open || false;
+
+  const moneyOpen =
+    document.getElementById("moneyDetails")?.open || false;
+
+  let total = 0;
+  let valeurTotale = 0;
+  let valeurCaveVoute = 0;
+  let valeurCaveBuanderie = 0;
+  let valeurFrigo = 0;
+
+  const types = {};
+
+  Object.keys(wineColors).forEach(type=>{
+    types[type] = 0;
+  });
+
+  wines.forEach(vin=>{
+
+    const qte = Math.max(0, wineNumber(vin["Quantité"]));
+    const prix = wineNumber(vin["Prix estimé"]);
+    const type = getWineType(vin);
+    const emplacement = normalizeText(vin["Emplacement"]);
+
+    total += qte;
+    valeurTotale += prix * qte;
+
+    types[type] += qte;
+
+    if(emplacement.includes("voute"))
+      valeurCaveVoute += prix * qte;
+
+    if(emplacement.includes("cave buanderie"))
+      valeurCaveBuanderie += prix * qte;
+
+    if(emplacement.includes("frigo"))
+      valeurFrigo += prix * qte;
+
+  });
+
+  const prixMoyen = total > 0
+    ? valeurTotale / total
+    : 0;
+
+  const autres = total - types.Rouge - types.Blanc;
+
+  const graphique = Object.entries(types)
+    .filter(([type,qte]) => qte > 0)
+    .map(([type,qte]) => `
+      <div
+        title="${type} : ${qte}"
+        style="
+          width:${qte / total * 100}%;
+          background:${wineColors[type]};
+        ">
+      </div>
+    `).join("");
+
+  const detailsTypes = Object.entries(types)
+    .map(([type,qte]) => `
+      <div class="statLine">
+        <span>
+          <span class="colorDot"
+          style="background:${wineColors[type]}"></span>
+          ${type}
+        </span>
+        <strong>${qte}</strong>
+      </div>
+    `).join("");
+
+  document.getElementById("statsBox").innerHTML = `
+
+    <div class="collectionLabel">
+      Ma collection
+    </div>
+
+    <div class="collectionTotal">
+      ${total} ${total === 1 ? "bouteille" : "bouteilles"}
+    </div>
+
+    <div class="wineChart">
+      ${graphique}
+    </div>
+
+    <div class="chartLegend">
+      <span>${types.Rouge} rouges</span>
+      <span>${types.Blanc} blancs</span>
+      <span>${autres} autres</span>
+    </div>
+
+    <details class="statDetails"
+      id="statsDetails" ${statsOpen ? "open" : ""}>
+
+      <summary>📊 Statistiques détaillées</summary>
+
+      <div class="statContent">
+        ${detailsTypes}
+      </div>
+
+    </details>
+
+    <details class="statDetails"
+      id="moneyDetails" ${moneyOpen ? "open" : ""}>
+
+      <summary>💰 Valeur de ma cave</summary>
+
+      <div class="statContent">
+
+        <div class="collectionValue">
+          ${formatCHF(valeurTotale)}
+        </div>
+
+        <div class="statLine">
+          <span>Cave à voûte</span>
+          <strong>${formatCHF(valeurCaveVoute)}</strong>
+        </div>
+
+        <div class="statLine">
+          <span>Cave buanderie</span>
+          <strong>${formatCHF(valeurCaveBuanderie)}</strong>
+        </div>
+
+        <div class="statLine">
+          <span>Frigo buanderie</span>
+          <strong>${formatCHF(valeurFrigo)}</strong>
+        </div>
+
+        <div class="statLine">
+          <span>Prix moyen</span>
+          <strong>${formatCHF(prixMoyen)}</strong>
+        </div>
+
+      </div>
+
+    </details>
+
+  `;
+}
+
+// ==========================================
+// CONSERVATION DU FILTRE CAVE
+// ==========================================
+
+function buildCaveSelect(){
+
+  const caveSelect = document.getElementById("caveSelect");
+  const ancienneCave = caveSelect.value;
+
+  caveSelect.innerHTML =
+    `<option value="">🏠 Toutes les caves</option>`;
+
+  const caves = [...new Set(
+    allWines
+      .map(v => v["Emplacement"])
+      .filter(Boolean)
+  )].sort();
+
+  caves.forEach(cave=>{
+
+    const option = document.createElement("option");
+
+    option.value = cave;
+    option.textContent = "🏠 " + cave;
+
+    caveSelect.appendChild(option);
+
+  });
+
+  if(caves.includes(ancienneCave)){
+    caveSelect.value = ancienneCave;
+  }
+}
+
+// ==========================================
+// CARTES BOUTEILLES
+// ==========================================
+
+function renderWines(wines){
+
+  const wineList = document.getElementById("wineList");
+
+  wineList.innerHTML = "";
+
+  const disponibles = wines.filter(
+    vin => wineNumber(vin["Quantité"]) > 0
+  );
+
+  if(disponibles.length === 0){
+
+    wineList.innerHTML = `
+      <div class="actionBox">
+        Aucun vin trouvé.
+      </div>
+    `;
+
+    return;
+  }
+
+  disponibles.forEach(vin=>{
+
+    const type = getWineType(vin);
+    const qte = wineNumber(vin["Quantité"]);
+    const alerte = garde(vin);
+
+    const card = document.createElement("div");
+
+    card.className = "card wineCard";
+    card.style.borderLeftColor = wineColors[type];
+
+    card.innerHTML = `
+
+      <h2>${safeText(vin["Vin"])}</h2>
+
+      <div class="wineMeta">
+
+        <span class="wineType"
+        style="color:${wineColors[type]}">
+          ${type}
+        </span>
+
+        <span>·</span>
+
+        <span>${safeText(vin["Millésime"])}</span>
+
+        <span>·</span>
+
+        <span>
+          ${qte} ${qte === 1 ? "bouteille" : "bouteilles"}
+        </span>
+
+      </div>
+
+      <div class="wineRegion">
+        ${safeText(vin["Région/Pays"])}
+      </div>
+
+      <div class="wineLocation">
+        📍 ${safeText(vin["Emplacement"])}
+      </div>
+
+      ${alerte.includes("🔔")
+        ? `<div class="alert">${alerte}</div>`
+        : ""}
+
+    `;
+
+    card.onclick = () => openModal(vin);
+
+    wineList.appendChild(card);
+
+  });
+}
+
+// ==========================================
+// RECHERCHE, FILTRES ET TRI
+// ==========================================
+
+function applyFilters(){
+
+  const cave =
+    document.getElementById("caveSelect").value;
+
+  const search = normalizeText(
+    document.getElementById("search").value
+  );
+
+  const sort =
+    document.getElementById("sortSelect")?.value || "";
+
+  const filtered = allWines.filter(vin=>{
+
+    const matchCave =
+      cave === "" || vin["Emplacement"] === cave;
+
+    const matchSearch =
+      normalizeText(JSON.stringify(vin)).includes(search);
+
+    let matchType = true;
+
+    if(activeFilter === "Suisse"){
+
+      matchType = normalizeText(
+        vin["Région/Pays"]
+      ).includes("suisse");
+
+    }
+    else if(activeFilter !== ""){
+
+      matchType = getWineType(vin) === activeFilter;
+
+    }
+
+    return matchCave && matchSearch && matchType;
+
+  });
+
+  switch(sort){
+
+    case "nameAsc":
+      filtered.sort((a,b)=>
+        String(a["Vin"] || "").localeCompare(
+          String(b["Vin"] || ""), "fr"
+        )
+      );
+      break;
+
+    case "nameDesc":
+      filtered.sort((a,b)=>
+        String(b["Vin"] || "").localeCompare(
+          String(a["Vin"] || ""), "fr"
+        )
+      );
+      break;
+
+    case "yearAsc":
+      filtered.sort((a,b)=>
+        wineNumber(a["Millésime"]) -
+        wineNumber(b["Millésime"])
+      );
+      break;
+
+    case "yearDesc":
+      filtered.sort((a,b)=>
+        wineNumber(b["Millésime"]) -
+        wineNumber(a["Millésime"])
+      );
+      break;
+
+    case "priceAsc":
+      filtered.sort((a,b)=>
+        wineNumber(a["Prix estimé"]) -
+        wineNumber(b["Prix estimé"])
+      );
+      break;
+
+    case "priceDesc":
+      filtered.sort((a,b)=>
+        wineNumber(b["Prix estimé"]) -
+        wineNumber(a["Prix estimé"])
+      );
+      break;
+
+    case "quantityDesc":
+      filtered.sort((a,b)=>
+        wineNumber(b["Quantité"]) -
+        wineNumber(a["Quantité"])
+      );
+      break;
+
+  }
+
+  renderWines(filtered);
+  updateStats(filtered);
+  updateFilterButtons();
+}
+
+function updateFilterButtons(){
+
+  document.querySelectorAll(".filters button")
+    .forEach(button=>{
+
+      const action =
+        button.getAttribute("onclick") || "";
+
+      const selected =
+        action === `filterWine('${activeFilter}')`;
+
+      button.classList.toggle("active", selected);
+
+    });
+}
+
+function filterWine(term){
+
+  activeFilter = term;
+  applyFilters();
+
+}
+
+function resetFilters(){
+
+  activeFilter = "";
+
+  document.getElementById("search").value = "";
+  document.getElementById("caveSelect").value = "";
+  document.getElementById("mealSelect").value = "";
+
+  const sortSelect =
+    document.getElementById("sortSelect");
+
+  if(sortSelect){
+    sortSelect.value = "";
+  }
+
+  document.getElementById("suggestionBox").innerHTML =
+    "Choisis une cave, un repas ou demande une suggestion 🍷";
+
+  applyFilters();
+}
+
+// ==========================================
+// HISTORIQUE COMPACT
+// ==========================================
+
+async function loadHistory(){
+
+  try{
+
+    const response = await fetch(
+      getHistoryUrl(),
+      {cache:"no-store"}
+    );
+
+    const data = await response.json();
+
+    fullHistory = data.slice().reverse();
+
+    const derniers = fullHistory.slice(0,3);
+
+    document.getElementById("historyBox").innerHTML =
+
+      derniers.map(item=>`
+
+        <div class="historyItem">
+
+          <div class="historyDate">
+            ${safeText(item["Date"])}
+          </div>
+
+          <strong>${safeText(item["Action"])}</strong>
+
+          <div>${safeText(item["Vin"])}</div>
+
+        </div>
+
+      `).join("") +
+
+      `<button onclick="openHistoryModal()">
+        Voir tout l’historique
+      </button>`;
+
+  }
+  catch(error){
+
+    document.getElementById("historyBox").innerHTML =
+      "Historique indisponible.";
+
+  }
+}
+
+// Recherche compatible avec le collage sur iPhone
+
+document.getElementById("search")
+  .removeEventListener("keyup", applyFilters);
+
+document.getElementById("search")
+  .addEventListener("input", applyFilters);
+
+// CHARGEMENT INITIAL
+
 loadWines();
