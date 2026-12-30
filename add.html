@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -18,6 +19,8 @@
 
 <h1>➕ Ajouter une bouteille</h1>
 
+<!-- MODE D'AJOUT -->
+
 <div class="actionBox">
 
 <h3>Mode d’ajout</h3>
@@ -29,11 +32,14 @@
 
 </div>
 
+<!-- PHOTOS ET OCR -->
+
 <div class="actionBox" id="photoSection" style="display:none;">
 
 <h3>📸 Photos bouteille</h3>
 
 <label>Étiquette avant</label>
+
 <input
 type="file"
 id="photoAvant"
@@ -84,11 +90,9 @@ display:none;
 
 <div id="ocrResults"></div>
 
-<button onclick="remplirFormulaireOCR()">
-✅ Remplir le formulaire avec mes choix
-</button>
-
 </div>
+
+<!-- ANALYSE CHATGPT -->
 
 <div class="actionBox">
 
@@ -97,6 +101,7 @@ display:none;
 <a
 class="addButton"
 target="_blank"
+rel="noopener noreferrer"
 
 href="https://chat.openai.com/?q=Analyse%20les%20photos%20de%20cette%20bouteille%20de%20vin.%20Renvoie%20uniquement%20les%20champs%20suivants%2C%20un%20par%20ligne%2C%20sans%20Markdown.%20Pour%20Couleur%2FType%2C%20choisis%20uniquement%20parmi%20Rouge%2C%20Blanc%2C%20Ros%C3%A9%2C%20Champagne%2C%20Mousseux%2C%20Liquoreux%2C%20Orange%2C%20Autre.%20Pour%20Contenance%2C%20choisis%20parmi%2075%20cl%2C%2037.5%20cl%2C%2050%20cl%2C%20150%20cl%20Magnum%2C%20300%20cl%20J%C3%A9roboam%2C%20Autre.%20Indique%20les%20c%C3%A9pages%20et%20les%20caract%C3%A9ristiques%20dans%20Particularit%C3%A9s.%20Laisse%20Notes%20perso%20vide.%20Indique%20un%20prix%20estim%C3%A9%20en%20CHF%2C%20uniquement%20en%20chiffres%2C%20ou%20laisse%20vide%20si%20inconnu.%0AVin%3A%0AMill%C3%A9sime%3A%0ACouleur%2FType%3A%0AR%C3%A9gion%2FPays%3A%0AContenance%3A%0AParticularit%C3%A9s%3A%0ANotes%20perso%3A%0APrix%3A"
 >
@@ -115,13 +120,13 @@ box-sizing:border-box;
 "
 ></textarea>
 
-<br><br>
-
-<button onclick="remplirDepuisChatGPT()">
+<button onclick="remplirDepuisChatGPT()" style="width:100%;">
 ✅ Remplir le formulaire depuis ChatGPT
 </button>
 
 </div>
+
+<!-- INFORMATIONS BOUTEILLE -->
 
 <div class="actionBox formBox">
 
@@ -193,6 +198,8 @@ Quantité <span class="required">*</span>
 id="quantite"
 type="number"
 value="1"
+min="1"
+step="1"
 >
 
 <label>
@@ -231,6 +238,8 @@ placeholder="Nom de la personne"
 <input
 id="prix"
 type="number"
+min="0"
+step="0.01"
 placeholder="CHF"
 >
 
@@ -247,11 +256,45 @@ placeholder="Commentaires personnels"
 🍷 Ajouter à la cave
 </button>
 
-<a href="index.html" class="addButton">
-⬅ Retour à la cave
+</div>
+
+<!-- NAVIGATION INFERIEURE PERMANENTE -->
+
+<nav class="bottomNav">
+
+<a href="index.html#accueil">
+<span class="navIcon">⌂</span>
+<span>Accueil</span>
 </a>
 
-</div>
+<a href="index.html#collection">
+<span class="navIcon">🍷</span>
+<span>Ma cave</span>
+</a>
+
+<a
+href="add.html"
+class="navAdd"
+aria-current="page"
+onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;"
+>
+<span class="navPlus">+</span>
+<span>Ajouter</span>
+</a>
+
+<a href="index.html#conseils">
+<span class="navIcon">🍽️</span>
+<span>Conseils</span>
+</a>
+
+<a href="index.html#historique">
+<span class="navIcon">📜</span>
+<span>Historique</span>
+</a>
+
+</nav>
+
+<!-- JAVASCRIPT -->
 
 <script src="add.js"></script>
 
