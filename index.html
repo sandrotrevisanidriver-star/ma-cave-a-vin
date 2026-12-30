@@ -3,10 +3,14 @@
 <html lang="fr">
 
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Ma Cave à Vin</title>
+
 <link rel="stylesheet" href="style.css">
+
 </head>
 
 <body>
@@ -57,7 +61,9 @@ Entrer
 <!-- ACCUEIL -->
 
 <header id="accueil">
+
 <h1>🍷 Ma Cave à Vin</h1>
+
 </header>
 
 <!-- STATISTIQUES -->
@@ -69,6 +75,7 @@ Chargement des statistiques...
 <!-- HISTORIQUE -->
 
 <details class="actionBox collapsible" id="historique">
+
 <summary>📜 Derniers mouvements</summary>
 
 <div class="historyBox" id="historyBox">
@@ -84,9 +91,11 @@ Chargement de l’historique...
 <summary>🍽️ Que boire aujourd'hui ?</summary>
 
 <div class="actions">
+
 <button onclick="suggestTonight()">
 🤖 Que boire ce soir ?
 </button>
+
 </div>
 
 <select id="mealSelect" onchange="suggestMeal()">
@@ -118,12 +127,20 @@ type="text"
 class="search"
 id="search"
 placeholder="Rechercher un vin..."
+spellcheck="false"
+autocorrect="off"
+autocapitalize="off"
+autocomplete="off"
 >
+
+<!-- SELECTION CAVE ET TRI -->
 
 <div class="filterRow">
 
 <select id="caveSelect" onchange="applyFilters()">
+
 <option value="">🏠 Toutes les caves</option>
+
 </select>
 
 <select id="sortSelect" onchange="applyFilters()">
@@ -141,20 +158,67 @@ placeholder="Rechercher un vin..."
 
 </div>
 
+<!-- FILTRES RAPIDES -->
+
 <div class="filters">
 
-<button onclick="resetFilters()">🔄</button>
-<button onclick="filterWine('')">Tous</button>
-<button onclick="filterWine('Rouge')">Rouges</button>
-<button onclick="filterWine('Blanc')">Blancs</button>
-<button onclick="filterWine('Rosé')">Rosés</button>
-<button onclick="filterWine('Champagne')">Champagnes</button>
-<button onclick="filterWine('Mousseux')">Mousseux</button>
-<button onclick="filterWine('Liquoreux')">Liquoreux</button>
-<button onclick="filterWine('Orange')">Orange</button>
-<button onclick="filterWine('Suisse')">Suisses</button>
+<button
+onclick="resetFilters()"
+aria-label="Réinitialiser les filtres"
+>
+🔄
+</button>
+
+<button onclick="filterWine('')">
+Tous
+</button>
+
+<button
+id="drinkSoonFilter"
+onclick="filterWine('Aboire')"
+>
+🔔 À boire bientôt
+</button>
+
+<button onclick="filterWine('Rouge')">
+Rouges
+</button>
+
+<button onclick="filterWine('Blanc')">
+Blancs
+</button>
+
+<button onclick="filterWine('Rosé')">
+Rosés
+</button>
+
+<button onclick="filterWine('Champagne')">
+Champagnes
+</button>
+
+<button onclick="filterWine('Mousseux')">
+Mousseux
+</button>
+
+<button onclick="filterWine('Liquoreux')">
+Liquoreux
+</button>
+
+<button onclick="filterWine('Orange')">
+Orange
+</button>
+
+<button onclick="filterWine('Autre')">
+Autres
+</button>
+
+<button onclick="filterWine('Suisse')">
+Suisses
+</button>
 
 </div>
+
+<!-- LISTE DES BOUTEILLES -->
 
 <div class="grid" id="wineList"></div>
 
@@ -163,41 +227,57 @@ placeholder="Rechercher un vin..."
 <!-- FICHE BOUTEILLE -->
 
 <div class="modal" id="wineModal">
+
 <div class="modal-content" id="modalContent"></div>
+
 </div>
 
-<!-- NAVIGATION INFERIEURE -->
+<!-- NAVIGATION INFERIEURE PERMANENTE -->
 
 <nav class="bottomNav">
 
 <button onclick="navigateTo('accueil')">
+
 <span class="navIcon">⌂</span>
 <span>Accueil</span>
+
 </button>
 
 <button onclick="navigateTo('collection')">
+
 <span class="navIcon">🍷</span>
 <span>Ma cave</span>
+
 </button>
 
 <a href="add.html" class="navAdd">
+
 <span class="navPlus">+</span>
 <span>Ajouter</span>
+
 </a>
 
 <button onclick="navigateTo('conseils')">
+
 <span class="navIcon">🍽️</span>
 <span>Conseils</span>
+
 </button>
 
 <button onclick="navigateTo('historique')">
+
 <span class="navIcon">📜</span>
 <span>Historique</span>
+
 </button>
 
 </nav>
 
+<!-- JAVASCRIPT PRINCIPAL -->
+
 <script src="app.js"></script>
+
+<!-- GESTION DE LA NAVIGATION -->
 
 <script>
 
@@ -211,12 +291,55 @@ function navigateTo(id){
     section.open = true;
   }
 
+  if(id === "accueil"){
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+    return;
+
+  }
+
   section.scrollIntoView({
     behavior:"smooth",
     block:"start"
   });
 
 }
+
+// Navigation depuis la page d'ajout
+
+function openSectionFromHash(){
+
+  const id = window.location.hash.substring(1);
+
+  const sectionsAutorisees = [
+    "accueil",
+    "collection",
+    "conseils",
+    "historique"
+  ];
+
+  if(sectionsAutorisees.includes(id)){
+
+    navigateTo(id);
+
+  }
+
+}
+
+window.addEventListener("load", ()=>{
+
+  setTimeout(openSectionFromHash, 300);
+
+});
+
+window.addEventListener(
+  "hashchange",
+  openSectionFromHash
+);
 
 </script>
 
